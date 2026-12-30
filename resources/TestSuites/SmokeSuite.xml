@@ -1,0 +1,12 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+
+<suite name="API Automation Suite">
+    <test name="User Management Tests">
+        <classes>
+            <class name="userManagement.getErgast"/>
+            <class name="userManagement.getJsonPlaceHolder"/>
+            <class name="userManagement.getPostmanEcho"/>
+            <class name="userManagement.getUsers"/>
+        </classes>
+    </test>
+</suite>

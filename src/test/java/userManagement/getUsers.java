@@ -1,21 +1,41 @@
 package userManagement;
 
+import core.StatusCode;
 import io.restassured.RestAssured;
 import io.restassured.http.Header;
 import io.restassured.http.Headers;
 import io.restassured.response.Response;
 
+//import jdk.internal.org.jline.terminal.TerminalBuilder;
+import org.testng.Assert;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.DataProvider;
+import org.testng.annotations.Parameters;
 import  org.testng.annotations.Test;
+import org.testng.asserts.SoftAssert;
+import utils.JsonReader;
+import utils.PropertyReader;
+import utils.SoftAssertionUtils;
+
 import static org.testng.Assert.assertEquals;
 
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 
 import static io.restassured.RestAssured.*;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
+import static utils.JsonReader.getTestData;
 
 public class getUsers {
+
+    SoftAssertionUtils softAssertion;
+
+    @BeforeMethod
+    public void setup() {
+         softAssertion = new SoftAssertionUtils();
+    }
 
     @Test
     public void getUserData() {
@@ -24,63 +44,6 @@ public class getUsers {
                 get("https://reqres.in/api/users?page=2").
                 then().
                 assertThat().statusCode(200);
-    }
-
-    @Test
-    public void valiateGetResponseBody() {
-        //set base uri for the API
-        baseURI = "https://jsonplaceholder.typicode.com";
-
-        //Send GET Request & validate response body
-        given().
-                when()
-                .get("/todos/1"). //setting endpoint
-                then()
-                .statusCode(200)
-                .body(not(isEmptyString()))
-                .body("title", equalTo("delectus aut autem")) //key against logic & its value
-                .body("userId", equalTo(1));
-    }
-
-    @Test
-    public void validateResponseHasItems() {
-        //setting base uri for api
-        baseURI = "https://jsonplaceholder.typicode.com";
-
-        //send a get request & save the response in a variable
-        Response response = given().
-                when().get("/posts").
-                then().extract()
-                .response();
-
-//Use hamcrest to check that the response body contains specific items
-        assertThat(response.jsonPath().getList("title"), hasItems("sunt aut facere repellat provident occaecati excepturi optio reprehenderit", "qui est esse"));
-    }
-
-
-    @Test
-    public void validateResponseHasSize() {
-        baseURI = "https://jsonplaceholder.typicode.com";
-
-        Response resp = given()
-                .when().get("/comments")
-                .then().extract().response();
-
-        //use hamcrest to check the response body has a specifi size
-        assertThat(resp.jsonPath().getList("id"), hasSize(500));
-    }
-
-
-    @Test
-    public void test() {
-        baseURI = "https://jsonplaceholder.typicode.com";
-
-        Response resp = given()
-                .when().get("/comments?postId=1")
-                .then().extract().response();
-        //use hamcrest to check that the response body contains items in a specific orde
-        List<String> expectedEmails = Arrays.asList("Eliseo@gardner.biz", "Jayne_Kuhic@sydney.com", "Nikita@garfield.biz", "Lew@alysha.tv", "Hayden@althea.biz");
-        assertThat(resp.jsonPath().getList("email"), contains(expectedEmails.toArray(new String[0])));
     }
 
 
@@ -106,7 +69,7 @@ public class getUsers {
 
     @Test
     public void validateStatusCodeGetUser() {
-        baseURI = "https://reqres.in/api";
+        baseURI = "https://reqres.in/api/users";
 
         Response resp = given().queryParam("page", 2).
                         when().get();
@@ -116,19 +79,6 @@ public class getUsers {
     assertEquals(actualStatus,200);
     }
 
-    @Test
-    public void validateResponseBodyGetPathPara()
-    {
-        String raceSeasonValue= "2017";
-        Response resp= given().pathParams("raceSeason",raceSeasonValue)
-                .when()
-                .get("http://ergast.com/api/f1/{raceSeason}/circuits.json");
-
-        int actualStatusCode= resp.statusCode();
-        assertEquals(actualStatusCode,404);
-        System.out.println(resp.body().asString());
-    }
-
 
     @Test
     public void validateHeader()
@@ -136,8 +86,6 @@ public class getUsers {
         given().header("Content-Type","application/json")
                 .when().get("https://reqres.in/api/users?page=2")
                 .then().extract().statusCode();
-
-
     }
 
     // TO PRINT ALL RESPOPNSE HEADERS
@@ -160,10 +108,112 @@ public class getUsers {
     {
         Response resp= given().
                         delete("https://reqres.in/api/users/2");
-
-        assertEquals(resp.getStatusCode(), 204);
-        System.out.println("=================================");
-
+    //using enum for status code
+        assertEquals(resp.getStatusCode(), StatusCode.NO_CONTENT.code);
+        System.out.println("==============Verified Delete===================");
     }
+
+
+    // PROPERTIES FILE
+    @Test(groups = {"regression"})
+    public void validateEnvDataViaProperties() throws IOException {
+        String baseURI = PropertyReader.propertyReader("config.properties","serverUrl");
+
+        Response resp = given()
+                .queryParam("page", 2).
+                when().get(baseURI);
+
+        System.out.println(resp.body().asString());
+        int actualStatus= resp.statusCode();
+        assertEquals(actualStatus,200);
+    }
+
+    //TEST DATA WITH JSON & PROPERTIES FILE
+    @Test
+    public void validateFromProperties_TestData() throws IOException {
+        String baseURI = PropertyReader.propertyReader("config.properties","serverUrl");
+        String endpoint=JsonReader.getTestData("endpoint");
+        System.out.println("Server URL is:"+ baseURI+endpoint );
+
+        Response resp = given()
+                .queryParam("page", 2).
+                when().get(baseURI+endpoint);
+
+        System.out.println(resp.body().asString());
+        int actualStatus= resp.statusCode();
+        assertEquals(actualStatus,200);
+    }
+
+    //soft assertion vs hard assertion
+   @Test
+    public void softAssertion(){
+      //  SoftAssert softAssertion= new SoftAssert();
+        System.out.println("softAssert");
+        softAssertion.assertTrue(false,"test fails");
+        System.out.println("SoftyAssert");
+        softAssertion.assertAll();
+    }
+
+    @Test
+    public void hardAssertion(){
+        System.out.println("hardAssert");
+        Assert.assertTrue(false);
+        System.out.println("hardAssert2");
+    }
+
+    //WRAPPER CLASS
+
+    @Test(groups = "SmokeSuite")
+    public void validateSoftAssertionViaWrappperClass() {
+        baseURI = "https://reqres.in/api";
+        Response resp = given()
+                .queryParam("page", 2).
+                when().
+                get("/users").
+                then().
+                statusCode(200)
+                .extract().response();
+
+        System.out.println("Response object: " + resp);
+        System.out.println("Status code: " + resp.getStatusCode());
+        System.out.println("Status enum: " + StatusCode.SUCCESS);
+        resp.then().body("data", hasSize(6));
+
+        softAssertion.assertEquals(resp.getStatusCode(), StatusCode.SUCCESS.code,"Status Code is not  200");
+        System.out.println("Wrapper object: " + softAssertion);
+        System.out.println("Internal SoftAssert: " + softAssertion.getClass());
+        System.out.println("Status code: " + resp.getStatusCode());
+        System.out.println("Expected code: " + StatusCode.SUCCESS.code);
+        softAssertion.assertAll();
+        System.out.println("Validated Soft Assertion ");
+    }
+
+
+    //DATA PROVIDER
+    @DataProvider(name = "testdata")
+    public Object[][] testData() {
+        return new Object[][] {
+                {"1", "John"},
+                {"2", "Jane"},
+                {"3", "Bob"}
+        };
+    }
+    //passing same name of dataprovider to be used
+    //passing parameters which are declared in object array
+    @Test(dataProvider = "testdata")
+    @Parameters({"id", "name"})
+    public void testEndpoint(String id, String name) {
+        given()
+                .queryParam("id", id)
+                .queryParam("name", name)
+                .when()
+                .get("https://reqres.in/api/users")
+                .then()
+                .statusCode(200);
+    }
+
+
+
+
 
 }
