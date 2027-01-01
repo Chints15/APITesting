@@ -29,4 +29,6 @@ public class getErgast {
         assertEquals(actualStatusCode,404);
         System.out.println(resp.body().asString());
     }
+
+
 }

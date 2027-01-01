@@ -1,5 +1,6 @@
 package utils;
 import org.apache.commons.io.FileUtils;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.File;
 import java.io.IOException;
@@ -35,6 +36,30 @@ public class JsonReader {
         return jsonObject;
     }
 
+    //TO READ JSONARRAY we create new method, which is similar to the getJsonData()
 
+    public static JSONArray getJSONArray(String filePath, String key) throws IOException {
+        // Create a File object using the supplied file path.
+        File filename = new File(filePath);
+
+        // Read the complete file content and convert it into a String.
+        String jsonString = FileUtils.readFileToString(
+                filename, "UTF-8");
+
+        // Convert the JSON String into a JSONObject.
+        JSONObject jsonObject = new JSONObject(jsonString);
+
+        // Extract the requested array using its key and return it.
+        return jsonObject.getJSONArray(key);
+    }
+
+    // TO READ THE JSON FILE AS STRING AND RETURN JSON CONVERTED STRING
+    public static String getJsonAsString(String filePath)
+            throws IOException {
+
+        File filename = new File(filePath);
+
+        return FileUtils.readFileToString(filename, "UTF-8");
+    }
 
 }

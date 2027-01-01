@@ -1,6 +1,11 @@
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
 
-<suite name="API Automation Suite">
+<suite name="Smoke Suite">
+
+    <listeners>
+        <listener class-name="utils.RetryListener"/>
+    </listeners>
+
     <test name="User Management Tests">
         <classes>
             <class name="userManagement.getErgast"/>
