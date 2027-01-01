@@ -141,7 +141,7 @@ public class getUsers {
 
         System.out.println(resp.body().asString());
         int actualStatus= resp.statusCode();
-        assertEquals(actualStatus,200);
+        assertEquals(actualStatus,201);
     }
 
     //soft assertion vs hard assertion

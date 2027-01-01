@@ -1,0 +1,28 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "John",
+      "email": "john@test.com",
+      "address": {
+        "city": "Pune",
+        "zipcode": "411001"
+      },
+      "company": {
+        "name": "ABC Technologies"
+      }
+    },
+    {
+      "id": 2,
+      "name": "Jane",
+      "email": "jane@test.com",
+      "address": {
+        "city": "Mumbai",
+        "zipcode": "400001"
+      },
+      "company": {
+        "name": "XYZ Solutions"
+      }
+    }
+  ]
+}
